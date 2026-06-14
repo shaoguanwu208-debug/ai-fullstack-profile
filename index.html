@@ -1,0 +1,459 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>AI 全栈开发者</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#22d3ee33 transparent}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#06080f;color:#e2e6f0;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:rgba(34,211,238,.3);color:#fff}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:#06080f}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#22d3ee44,#818cf844);border-radius:2px}
+#hero-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;width:100vw;height:100vh}
+.scroll-wrap{position:relative;z-index:1}
+
+/* ===== Hero ===== */
+.hero{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 24px;position:relative;z-index:2}
+.hero-inner{opacity:0;transform:translateY(40px)}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(34,211,238,.06);border:1px solid rgba(34,211,238,.12);padding:5px 16px 5px 10px;border-radius:100px;font-size:.72rem;color:#22d3ee;margin-bottom:24px;font-weight:500;letter-spacing:.3em;backdrop-filter:blur(8px)}
+.hero-dot{width:7px;height:7px;border-radius:50%;background:#22d3ee;display:inline-block;margin-right:2px;animation:pulseDot 2.2s ease-in-out infinite}
+@keyframes pulseDot{0%,100%{opacity:1;box-shadow:0 0 0 4px rgba(34,211,238,.3)}50%{opacity:.5;box-shadow:0 0 0 8px rgba(34,211,238,0)}}
+.hero h1{font-size:clamp(2.4rem,7vw,5rem);font-weight:900;line-height:1.06;margin-bottom:16px;letter-spacing:-2px}
+.hero h1 .g{background:linear-gradient(135deg,#f0f4ff 0%,#22d3ee 35%,#818cf8 65%,#a78bfa 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero h1 .b{display:block}
+.hero p{font-size:clamp(.9rem,1.4vw,1.1rem);color:#6b728e;max-width:480px;margin:0 auto 32px;line-height:1.8}
+.hero-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+/* Scroll Indicator */
+.scroll-ind{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:6px;color:#4b5568;font-size:.65rem;letter-spacing:2px;opacity:0;animation:scrollIndFade 1s ease 2.5s forwards}
+.scroll-ind .mouse{width:22px;height:34px;border:2px solid rgba(255,255,255,.12);border-radius:10px;position:relative}
+.scroll-ind .mouse::after{content:'';position:absolute;top:6px;left:50%;transform:translateX(-50%);width:2px;height:7px;background:#22d3ee;border-radius:2px;animation:scrollWheel 2s ease-in-out infinite}
+@keyframes scrollWheel{0%,100%{opacity:1;transform:translateX(-50%) translateY(0)}50%{opacity:.3;transform:translateX(-50%) translateY(8px)}}
+@keyframes scrollIndFade{to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+.btn{display:inline-flex;align-items:center;gap:8px;font-size:.9rem;font-weight:600;padding:13px 28px;border-radius:50px;text-decoration:none;transition:all .4s cubic-bezier(.22,1,.36,1);border:none;cursor:pointer}
+.btn-p{background:linear-gradient(135deg,#22d3ee,#06b6d4);color:#06080f;box-shadow:0 4px 24px rgba(34,211,238,.2)}
+.btn-p:hover{transform:translateY(-3px);box-shadow:0 8px 36px rgba(34,211,238,.35)}
+.btn-o{border:1.5px solid rgba(255,255,255,.1);color:#e2e6f0;background:rgba(255,255,255,.02);backdrop-filter:blur(8px)}
+.btn-o:hover{border-color:#22d3ee;background:rgba(34,211,238,.06);transform:translateY(-3px)}
+.btn-br{animation:btnBreathe 3s ease-in-out infinite}
+@keyframes btnBreathe{0%,100%{box-shadow:0 4px 24px rgba(34,211,238,.2)}50%{box-shadow:0 4px 40px rgba(34,211,238,.4),0 0 60px rgba(34,211,238,.1)}}
+
+/* ===== Sections ===== */
+section{padding:60px 0;position:relative;z-index:2;min-height:auto;display:flex;align-items:center}
+.container{max-width:1120px;margin:0 auto;padding:0 28px;width:100%}
+.s-label{display:inline-flex;align-items:center;gap:8px;font-size:.65rem;letter-spacing:3px;text-transform:uppercase;color:#22d3ee;margin-bottom:16px;font-weight:500;opacity:0;transform:translateY(10px)}
+.s-label::before{content:'';width:24px;height:1px;background:#22d3ee}
+.s-title{font-size:clamp(1.8rem,4vw,3rem);font-weight:800;line-height:1.12;margin-bottom:12px;letter-spacing:-1px;color:#f0f4ff}
+.s-sub{font-size:1rem;color:#6b728e;max-width:560px;line-height:1.7;margin-bottom:40px}
+
+/* ===== Cards ===== */
+.c-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;perspective:1200px}
+.c-card{padding:32px 28px;border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.03),rgba(255,255,255,.01));border:1px solid rgba(255,255,255,.05);backdrop-filter:blur(16px);transform:translateY(60px);opacity:0;filter:blur(6px);position:relative;overflow:hidden;transition:transform .5s cubic-bezier(.22,1,.36,1),border-color .4s}
+.c-card::before{content:'';position:absolute;inset:0;background:radial-gradient(600px circle at var(--mx,50%) var(--my,50%),rgba(34,211,238,.06),transparent 60%);opacity:0;transition:opacity .5s;pointer-events:none}
+.c-card:hover::before{opacity:1}
+.c-card:hover{transform:translateY(-6px)!important;border-color:rgba(34,211,238,.2)}
+.c-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:16px}
+.c-icon.c{background:rgba(34,211,238,.1)}
+.c-icon.p{background:rgba(168,85,247,.1)}
+.c-icon.a{background:rgba(251,191,36,.1)}
+.c-icon.e{background:rgba(52,211,153,.1)}
+.c-card h3{font-size:1rem;font-weight:600;color:#f0f4ff;margin-bottom:8px}
+.c-card p{font-size:.85rem;color:#6b728e;line-height:1.65}
+
+/* ===== Horizontal Scroll ===== */
+#h-scroll-section{position:relative;overflow:hidden}
+.h-scroll{display:flex;gap:0;will-change:transform}
+.h-panel{min-width:60vw;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:60px 30px;flex-shrink:0}
+.h-cap-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;perspective:1200px;max-width:600px;width:100%}
+.h-cap{background:linear-gradient(145deg,rgba(255,255,255,.03),rgba(255,255,255,.01));border:1px solid rgba(255,255,255,.05);border-radius:14px;padding:24px 20px;backdrop-filter:blur(12px);transition:transform .4s cubic-bezier(.22,1,.36,1),border-color .3s;transform-style:preserve-3d}
+.h-cap:hover{transform:rotateX(2deg) rotateY(4deg);border-color:rgba(34,211,238,.15)}
+.h-cap .ic{font-size:1.5rem;display:block;margin-bottom:10px}
+.h-cap h4{font-size:.95rem;font-weight:600;color:#f0f4ff;margin-bottom:4px}
+.h-cap p{font-size:.8rem;color:#6b728e;line-height:1.55}
+
+/* ===== Project Showcase ===== */
+.showcase{background:linear-gradient(135deg,rgba(34,211,238,.02),rgba(168,85,247,.02));border:1px solid rgba(255,255,255,.04);border-radius:20px;padding:36px 32px;position:relative;overflow:hidden;margin-top:20px;transform:translateY(40px);opacity:0}
+.d-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.d-card{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.04);border-radius:12px;padding:18px 16px;backdrop-filter:blur(12px);transition:transform .3s,border-color .3s}
+.d-card:hover{transform:translateY(-3px);border-color:rgba(34,211,238,.12)}
+.d-label{font-size:.62rem;color:#4b5568;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;font-weight:500}
+.d-val{font-size:1.5rem;font-weight:800;color:#fff;font-family:'JetBrains Mono',monospace;letter-spacing:-1px}
+.d-val .du{font-size:.7rem;color:#4b5568;font-weight:400;font-family:Inter,sans-serif}
+.d-card.hl{border-color:rgba(34,211,238,.12);background:linear-gradient(145deg,rgba(34,211,238,.06),rgba(0,0,0,.3))}
+
+/* Timeline */
+.tl{margin-top:32px;padding-left:28px;position:relative}
+.tl::before{content:'';position:absolute;left:6px;top:0;bottom:0;width:1.5px;background:linear-gradient(180deg,rgba(34,211,238,.3),rgba(168,85,247,.3),transparent)}
+.tl-i{position:relative;padding:0 0 28px 22px;opacity:0;transform:translateX(-20px)}
+.tl-i:last-child{padding-bottom:0}
+.tl-d{position:absolute;left:-25px;top:3px;width:10px;height:10px;border-radius:50%;background:#06080f;border:2px solid #22d3ee;box-shadow:0 0 0 3px rgba(34,211,238,.08)}
+.tl-i h4{font-size:.9rem;font-weight:600;color:#f0f4ff;margin-bottom:4px}
+.tl-i p{font-size:.8rem;color:#6b728e;line-height:1.55}
+.tl-t{display:inline-block;font-size:.6rem;color:#22d3ee;background:rgba(34,211,238,.08);padding:2px 8px;border-radius:4px;margin-bottom:6px;font-weight:500}
+
+/* Services / Coop */
+.sv-grid,.co-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.sv-card,.co-card{padding:24px 20px;border-radius:14px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.04);text-align:center;transition:transform .4s cubic-bezier(.22,1,.36,1),border-color .3s;position:relative}
+.sv-card::after,.co-card::after{content:'';position:absolute;inset:-1px;border-radius:14px;background:linear-gradient(135deg,rgba(34,211,238,.08),transparent,rgba(168,85,247,.08));opacity:0;transition:opacity .4s;z-index:-1}
+.sv-card:hover::after,.co-card:hover::after{opacity:1}
+.sv-card:hover,.co-card:hover{transform:translateY(-4px);border-color:rgba(34,211,238,.1)}
+.sv-card .ic,.co-card .ic{font-size:1.6rem;margin-bottom:12px;display:block}
+.sv-card h4,.co-card h4{font-size:.9rem;font-weight:600;color:#f0f4ff;margin-bottom:6px}
+.sv-card p,.co-card p{font-size:.78rem;color:#6b728e;line-height:1.55}
+
+/* Stats */
+.s-row{display:flex;gap:40px;justify-content:center;flex-wrap:wrap;margin-top:36px}
+.s-item{text-align:center}
+.s-num{font-size:clamp(1.6rem,2.5vw,2.4rem);font-weight:800;color:#fff;font-family:'JetBrains Mono',monospace;letter-spacing:-1px}
+.s-num .sx{font-size:.65em;color:#22d3ee}
+.s-lbl{font-size:.72rem;color:#4b5568;margin-top:2px;font-weight:500}
+
+/* Contact */
+.cta-section{text-align:center;padding:40px 0}
+.cta-h{font-size:clamp(1.4rem,2.5vw,2.2rem);font-weight:800;margin-bottom:12px;letter-spacing:-.5px;color:#f0f4ff}
+.ci{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0;font-size:.9rem}
+.ci-l{color:#6b728e;font-weight:500;font-size:.8rem}
+.ci-v{color:#e2e6f0;font-family:'JetBrains Mono',monospace;font-size:.85rem;padding:5px 14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05);border-radius:8px;transition:border-color .3s}
+.ci-v:hover{border-color:#22d3ee44}
+.contact-glow{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:400px;height:400px;background:radial-gradient(circle,rgba(34,211,238,.04),transparent 70%);pointer-events:none}
+#star-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;width:100vw;height:100vh;opacity:0.4}
+
+footer{margin-top:60px;padding:20px 0;text-align:center;font-size:.75rem;color:#3b4a5a;border-top:1px solid rgba(255,255,255,.03)}
+
+@media(max-width:768px){
+  section{padding:40px 0}
+  .c-grid,.sv-grid,.co-grid{grid-template-columns:1fr}
+  .s-row{gap:20px}
+  .showcase{padding:24px 18px}
+  .d-grid{grid-template-columns:repeat(2,1fr)}
+  .h-cap-grid{grid-template-columns:1fr;max-width:300px}
+  .h-panel{min-width:60vw;padding:40px 20px}
+}
+@media(max-width:480px){
+  .d-grid{grid-template-columns:1fr}
+  .hero-actions{flex-direction:column;align-items:center;width:100%}
+  .hero-actions .btn{width:100%;justify-content:center}
+}
+</style>
+</head>
+<body>
+<canvas id="hero-canvas"></canvas>
+<div class="scroll-wrap">
+<!-- HERO -->
+<section class="hero">
+  <div class="container" style="text-align:center">
+    <div class="hero-inner" id="heroInner">
+      <div class="hero-badge"><span class="hero-dot"></span>AI Full-Stack Developer</div>
+      <h1><span class="g">从想法</span><span class="b g">到可盈利系统</span></h1>
+      <p id="typingText"></p>
+      <div class="hero-actions" id="heroBtns">
+        <a href="#h-scroll-section" class="btn btn-p">找我合作 →</a>
+        <a href="#contact" class="btn btn-o">跟我学习</a>
+      <div style="margin-top:20px;display:flex;gap:28px;justify-content:center;flex-wrap:wrap;pointer-events:auto;font-size:.9rem;color:#6b728e">
+        <span><span style="color:#4b5568;font-size:.85rem">微信 </span><span style="color:#e2e6f0;font-family:'JetBrains Mono',monospace;font-size:.9rem;-webkit-user-select:all;user-select:all;cursor:text">G-1Ws09</span></span>
+        <span><span style="color:#4b5568;font-size:.85rem">邮箱 </span><span style="color:#e2e6f0;font-family:'JetBrains Mono',monospace;font-size:.9rem;-webkit-user-select:all;user-select:all;cursor:text">wsg20051109@163.com</span></span>
+      </div>
+      </div>
+    </div>
+    <div class="scroll-ind"><div class="mouse"></div><span>SCROLL</span></div>
+  </div>
+</section>
+
+<!-- INTRO -->
+<section id="intro">
+  <div class="container">
+    <div class="s-label" id="il1">核心能力</div>
+    <h2 class="s-title" id="il2">我不只是写代码</h2>
+    <p class="s-sub" id="il3">我用 <strong style="color:#94a3b8">AI + 自动化 + 工程化</strong>，把产品从 0 → 1 → 可盈利系统</p>
+    <div class="c-grid" id="introCards">
+      <div class="c-card"><div class="c-icon c">🌐</div><h3>B端系统开发</h3><p>SaaS / 管理后台 / 数据平台 — 用 AI 驱动架构设计，比传统团队更快的交付速度。</p></div>
+      <div class="c-card"><div class="c-icon p">📱</div><h3>C端产品开发</h3><p>Web / 小程序 / 移动端 — 从产品设计到上线，用 AI 缩短 80% 重复工作。</p></div>
+      <div class="c-card"><div class="c-icon a">🤖</div><h3>AI自动化系统</h3><p>工作流 / Agent / 业务自动执行 — 构建多 Agent 协同系统，让 AI 成为生产引擎。</p></div>
+      <div class="c-card"><div class="c-icon e">🌍</div><h3>独立站搭建</h3><p>外贸独立站 · 品牌官网 · Shopify / WooCommerce · 营销落地页 — 从设计到上线一站式搭建</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- TECH -->
+<section id="tech">
+  <div class="container">
+    <div class="s-label">开发体系</div>
+    <h2 class="s-title">我的「AI 开发团队」</h2>
+    <p class="s-sub">每个 AI 各司其职，组成一支虚拟开发团队</p>
+    <div class="c-grid" id="techGrid" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px">
+      <div class="c-card" style="padding:16px 12px;text-align:center;transform:translateY(30px);opacity:0;filter:none"><span style="font-size:1.3rem;display:block;margin-bottom:6px">💻</span><div style="font-size:.78rem;color:#e2e6f0;font-weight:600">Claude Code</div><div style="font-size:.64rem;color:#4b5568;margin-top:2px">系统开发</div></div>
+      <div class="c-card" style="padding:16px 12px;text-align:center;transform:translateY(30px);opacity:0;filter:none"><span style="font-size:1.3rem;display:block;margin-bottom:6px">🤖</span><div style="font-size:.78rem;color:#e2e6f0;font-weight:600">Codex</div><div style="font-size:.64rem;color:#4b5568;margin-top:2px">自动修复</div></div>
+      <div class="c-card" style="padding:16px 12px;text-align:center;transform:translateY(30px);opacity:0;filter:none"><span style="font-size:1.3rem;display:block;margin-bottom:6px">🧠</span><div style="font-size:.78rem;color:#e2e6f0;font-weight:600">ChatGPT</div><div style="font-size:.64rem;color:#4b5568;margin-top:2px">产品规划</div></div>
+      <div class="c-card" style="padding:16px 12px;text-align:center;transform:translateY(30px);opacity:0;filter:none"><span style="font-size:1.3rem;display:block;margin-bottom:6px">⚡</span><div style="font-size:.78rem;color:#e2e6f0;font-weight:600">Hermes</div><div style="font-size:.64rem;color:#4b5568;margin-top:2px">自动调度</div></div>
+      <div class="c-card" style="padding:16px 12px;text-align:center;transform:translateY(30px);opacity:0;filter:none"><span style="font-size:1.3rem;display:block;margin-bottom:6px">🔍</span><div style="font-size:.78rem;color:#e2e6f0;font-weight:600">DeepSeek</div><div style="font-size:.64rem;color:#4b5568;margin-top:2px">推理</div></div>
+      <div class="c-card" style="padding:16px 12px;text-align:center;transform:translateY(30px);opacity:0;filter:none"><span style="font-size:1.3rem;display:block;margin-bottom:6px">▲</span><div style="font-size:.78rem;color:#e2e6f0;font-weight:600">Next.js</div><div style="font-size:.64rem;color:#4b5568;margin-top:2px">全栈框架</div></div>
+      <div class="c-card" style="padding:16px 12px;text-align:center;transform:translateY(30px);opacity:0;filter:none"><span style="font-size:1.3rem;display:block;margin-bottom:6px">⚛️</span><div style="font-size:.78rem;color:#e2e6f0;font-weight:600">React</div><div style="font-size:.64rem;color:#4b5568;margin-top:2px">UI 开发</div></div>
+      <div class="c-card" style="padding:16px 12px;text-align:center;transform:translateY(30px);opacity:0;filter:none"><span style="font-size:1.3rem;display:block;margin-bottom:6px">🗄️</span><div style="font-size:.78rem;color:#e2e6f0;font-weight:600">Supabase</div><div style="font-size:.64rem;color:#4b5568;margin-top:2px">后端数据库</div></div>
+    </div>
+    <div class="s-row" id="statsRow">
+      <div class="s-item"><div class="s-num"><span class="sc" data-t="100">0</span><span class="sx">+</span></div><div class="s-lbl">项目经验</div></div>
+      <div class="s-item"><div class="s-num"><span class="sc" data-t="100">0</span><span class="sx">万+行</span></div><div class="s-lbl">代码生成</div></div>
+      <div class="s-item"><div class="s-num"><span class="sc" data-t="10000">0</span><span class="sx">+</span></div><div class="s-lbl">自动化任务</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- HORIZONTAL SCROLL: Capabilities + Project -->
+<section id="h-scroll-section" style="height:auto;min-height:auto;padding:40px 0">
+  <div class="container"><div class="s-label">核心能力</div><h2 class="s-title">AI 驱动的全栈能力</h2><p class="s-sub">从产品设计到系统部署，用 AI 贯穿全链路</p></div>
+  <div class="h-scroll" id="hScroll">
+    <div class="h-panel">
+      <div class="h-cap-grid">
+        <div class="h-cap"><span class="ic">🎨</span><h4>AI产品设计</h4><p>用 AI 辅助产品规划、原型设计和交互方案</p></div>
+        <div class="h-cap"><span class="ic">⚡</span><h4>全栈开发</h4><p>前端到后端全链路 AI 加速，效率提升 8x</p></div>
+        <div class="h-cap"><span class="ic">🔄</span><h4>自动化工作流</h4><p>多 Agent 协同编排，系统自我运作</p></div>
+        <div class="h-cap"><span class="ic">☁️</span><h4>SaaS系统开发</h4><p>AI 驱动的 SaaS 快速搭建方案</p></div>
+      </div>
+    </div>
+    <div class="h-panel">
+      <div style="max-width:600px;width:100%">
+        <div class="s-label">智能系统</div>
+        <h2 class="s-title" style="font-size:clamp(1.4rem,2.5vw,2rem);margin-bottom:4px">AI 智能客服系统</h2>
+        <p class="s-sub" style="margin-bottom:20px">自动回复 · 智能排队 · 预约管理 · 多轮对话</p>
+        <div class="showcase" style="transform:none;opacity:1;margin-top:0">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px">
+            <span style="font-size:.85rem;font-weight:600;color:#f0f4ff">🤖 AI Customer Service</span>
+            <span style="font-size:.6rem;background:rgba(52,211,153,.08);color:#34d399;padding:3px 10px;border-radius:20px;border:1px solid rgba(52,211,153,.12);font-weight:500">🚀 已部署 · 真实场景</span>
+          </div>
+          <div class="d-grid">
+            <div class="d-card hl"><div class="d-label">自动回复准确率</div><div class="d-val"><span class="sc2" data-t="95">0</span><span class="du">%</span></div><div style="font-size:.7rem;color:#34d399;margin-top:2px">↑ 多轮语义理解 · 上下文记忆</div></div>
+            <div class="d-card"><div class="d-label">日均处理</div><div class="d-val"><span class="sc2" data-t="10000">0</span><span class="du">+</span></div><div style="color:#6b728e;font-size:.7rem;margin-top:2px">7×24 小时自动响应</div></div>
+            <div class="d-card"><div class="d-label">智能排队</div><div class="d-val"><span class="sc2" data-t="99">0</span><span class="du">%</span></div><div style="color:#6b728e;font-size:.7rem;margin-top:2px">自动分流 · 优先级调度</div></div>
+            <div class="d-card"><div class="d-label">预约管理</div><div class="d-val"><span class="sc2" data-t="100">0</span><span class="du">%</span></div><div style="color:#6b728e;font-size:.7rem;margin-top:2px">自动排期 · 智能提醒</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="h-panel">
+      <div style="max-width:600px;width:100%">
+        <div class="s-label">代表项目</div>
+        <h2 class="s-title" style="font-size:clamp(1.4rem,2.5vw,2rem);margin-bottom:4px">世界杯 AI 预测系统</h2>
+        <p class="s-sub" style="margin-bottom:20px">从 0 搭建、在实际比赛中验证的 AI 预测平台</p>
+        <div class="showcase" style="transform:none;opacity:1;margin-top:0">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px">
+            <span style="font-size:.85rem;font-weight:600;color:#f0f4ff">⚽ World Cup Predictor</span>
+            <span style="font-size:.6rem;background:rgba(251,191,36,.08);color:#fbbf24;padding:3px 10px;border-radius:20px;border:1px solid rgba(251,191,36,.12);font-weight:500">🚀 已上线 · 真实数据</span>
+          </div>
+          <div class="d-grid">
+            <div class="d-card hl"><div class="d-label">预测准确率</div><div class="d-val"><span class="sc2" data-t="93">0</span><span class="du">%</span></div><div style="font-size:.7rem;color:#34d399;margin-top:2px">↑ v5智能体预测 · 结合7因子胜率计算</div></div>
+            <div class="d-card"><div class="d-label">算法模型</div><div class="d-val"><span class="sc2" data-t="5">0</span><span class="du">套</span></div><div style="color:#6b728e;font-size:.7rem;margin-top:2px">XGBoost · LSTM · 集成</div></div>
+            <div class="d-card"><div class="d-label">数据维度</div><div class="d-val"><span class="sc2" data-t="10">0</span><span class="du">+</span></div><div style="color:#6b728e;font-size:.7rem;margin-top:2px">历史 · 实时 · 赔率 · 阵容</div></div>
+            <div class="d-card"><div class="d-label">预测场次</div><div class="d-val"><span class="sc2" data-t="380">0</span><span class="du">+</span></div><div style="color:#6b728e;font-size:.7rem;margin-top:2px">覆盖世界杯全部比赛</div></div>
+          </div>
+          <div style="margin-top:12px;font-size:.7rem;color:#8892b0;text-align:center;line-height:1.6">蒙特卡洛 10000 次模拟爆冷计算 · 多维度数据交叉验证</div>
+        </div>
+        <div class="tl" id="timeline">
+          <div class="tl-i"><div class="tl-d"></div><span class="tl-t">01</span><h4>产品定义 & 逻辑建模</h4><p>用 ChatGPT 做产品规划，把模糊想法变成可执行的系统架构</p></div>
+          <div class="tl-i"><div class="tl-d"></div><span class="tl-t">02</span><h4>AI 驱动全栈开发</h4><p>Claude Code + Codex 协同开发，自动生成代码、自动修复，效率提升 8x</p></div>
+          <div class="tl-i"><div class="tl-d"></div><span class="tl-t">03</span><h4>自动化部署 & 持续迭代</h4><p>Hermes 调度自动化工作流，DeepSeek 处理高性价比推理任务，系统自运转</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="container">
+    <div class="s-label">服务内容</div>
+    <h2 class="s-title">可以帮你做什么</h2>
+    <p class="s-sub">不只是外包 — 技术合伙人级别的交付与合作</p>
+    <div class="sv-grid" id="svcGrid">
+      <div class="sv-card"><span class="ic">☁️</span><h4>AI SaaS开发</h4><p>从架构到多租户部署，AI 加速产品开发</p></div>
+      <div class="sv-card"><span class="ic">🏢</span><h4>B端系统开发</h4><p>管理后台、数据平台、企业级应用交付</p></div>
+      <div class="sv-card"><span class="ic">📱</span><h4>C端产品开发</h4><p>Web / 小程序 / 移动端一站式</p></div>
+      <div class="sv-card"><span class="ic">🌍</span><h4>独立站搭建</h4><p>外贸独立站 · 品牌官网 · Shopify / WooCommerce · 营销落地页</p></div>
+      <div class="sv-card"><span class="ic">🤖</span><h4>自动化系统开发</h4><p>Agent 编排、工作流、业务引擎</p></div>
+      <div class="sv-card"><span class="ic">💡</span><h4>AI咨询</h4><p>策略、选型、架构、落地路径</p></div>
+      <div class="sv-card"><span class="ic">📚</span><h4>AI教学</h4><p>从0到1真实项目实战教学</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- COOPERATION -->
+<section id="coop" style="min-height:auto">
+  <div class="container">
+    <div class="s-label">合作方式</div>
+    <h2 class="s-title">一起做点什么</h2>
+    <p class="s-sub">项目合作 · 联合创业 · 技术顾问 · 开发教学</p>
+    <div class="co-grid" id="coopGrid">
+      <div class="co-card"><span class="ic">🤝</span><h4>项目合作</h4><p>从0到1快速交付你的产品想法</p></div>
+      <div class="co-card"><span class="ic">🚀</span><h4>联合创业</h4><p>技术合伙人，把想法变成可持续业务</p></div>
+      <div class="co-card"><span class="ic">💡</span><h4>技术顾问</h4><p>AI 选型、架构设计、团队搭建</p></div>
+      <div class="co-card"><span class="ic">📚</span><h4>AI教学</h4><p>从0开始的实战项目教学</p></div>
+    </div>
+  </div>
+</section>
+<!-- CONTACT -->
+<section id="contact" style="min-height:100vh;flex-direction:column;justify-content:center;padding-bottom:60px">
+  <canvas id="star-canvas"></canvas>
+  <div class="container" style="text-align:center;position:relative;z-index:2">
+    <div class="contact-glow"></div>
+    <div class="hero-badge" style="margin-bottom:20px"><span class="hero-dot"></span>Let's Build</div>
+    <h2 class="cta-h">联系我</h2>
+    <div style="margin-top:24px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <a href="#" class="btn btn-p btn-br">立即合作 →</a>
+      <a href="#" class="btn btn-o">预约咨询</a>
+      <a href="#" class="btn btn-o">学习交流</a>
+    </div>
+  </div>
+  <footer style="position:relative;z-index:2;width:100%;max-width:1120px;margin:40px auto 0;padding:20px 28px;border-top:1px solid rgba(255,255,255,.03)">
+    <p>AI Full-Stack Developer · 从想法到可盈利系统</p>
+  </footer>
+</section>
+</div>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+// ===== Hero Canvas =====
+(function(){
+  const c=document.getElementById('hero-canvas'),x=c.getContext('2d');
+  let p=[],mx=-9999,my=-9999;
+  function rs(){c.width=innerWidth;c.height=innerHeight}
+  rs();addEventListener('resize',rs);
+  addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY});
+  addEventListener('mouseleave',()=>{mx=-9999;my=-9999});
+  for(let i=0;i<60;i++) p.push({x:Math.random()*c.width,y:Math.random()*c.height,vx:(Math.random()-.5)*.2,vy:(Math.random()-.5)*.2,r:Math.random()*1.2+.2,o:Math.random()*.2+.05});
+  function dr(){
+    requestAnimationFrame(dr);x.clearRect(0,0,c.width,c.height);
+    for(let q of p){
+      q.x+=q.vx;q.y+=q.vy;
+      if(q.x<0)q.x=c.width;if(q.x>c.width)q.x=0;if(q.y<0)q.y=c.height;if(q.y>c.height)q.y=0;
+      const dx=mx-q.x,dy=my-q.y,dt=Math.sqrt(dx*dx+dy*dy);
+      if(dt<60){const f=(60-dt)/60*.01;q.vx-=dx*f;q.vy-=dy*f}
+      q.vx*=.98;q.vy*=.98;
+      x.beginPath();x.arc(q.x,q.y,q.r,0,Math.PI*2);x.fillStyle='rgba(34,211,238,'+q.o+')';x.fill();
+    }
+    for(let i=0;i<p.length;i++)for(let j=i+1;j<p.length;j++){
+      const dx=p[i].x-p[j].x,dy=p[i].y-p[j].y,dt=Math.sqrt(dx*dx+dy*dy);
+      if(dt<60){x.beginPath();x.moveTo(p[i].x,p[i].y);x.lineTo(p[j].x,p[j].y);x.strokeStyle='rgba(34,211,238,'+(.04*(1-dt/60))+')';x.lineWidth=.3;x.stroke()}
+    }
+  }
+  dr();
+})();
+
+// ===== Hero Typing =====
+(function(){
+  const el=document.getElementById('typingText'),text='用 AI 构建产品，而不是单纯写代码';
+  gsap.to('#heroInner',{opacity:1,y:0,duration:1.2,ease:'power3.out'});
+  let i=0;
+  function t(){if(i<=text.length){el.textContent=text.slice(0,i)+'|';i++;setTimeout(t,50);}else{el.textContent=text;gsap.to('#heroBtns',{opacity:1,y:0,duration:.8,ease:'power3.out'});}}
+  setTimeout(t,600);
+})();
+
+// ===== Hero Scroll Out =====
+gsap.to('.hero',{scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:1.5},scale:0.88,opacity:0.5,duration:1});
+
+// ===== Scroll Labels =====
+['#il1','#il2','#il3'].forEach((s,i)=>{
+  gsap.to(s,{opacity:1,y:0,duration:.7,ease:'power3.out',delay:i*.1,scrollTrigger:{trigger:s,start:'top 85%',toggleActions:'play none none reverse'}});
+});
+
+// ===== Intro Cards =====
+document.querySelectorAll('#introCards .c-card').forEach((c,i)=>{
+  gsap.to(c,{y:0,opacity:1,filter:'blur(0px)',duration:.9,ease:'power3.out',delay:i*.12,scrollTrigger:{trigger:c,start:'top 85%',toggleActions:'play none none reverse'}});
+});
+
+// ===== Tech Items =====
+document.querySelectorAll('#techGrid .c-card').forEach((c,i)=>{
+  gsap.to(c,{y:0,opacity:1,duration:.6,ease:'power2.out',delay:i*.04,scrollTrigger:{trigger:c,start:'top 88%',toggleActions:'play none none reverse'}});
+});
+
+// ===== Stats =====
+document.querySelectorAll('.sc').forEach(el=>{
+  ScrollTrigger.create({trigger:el,start:'top 85%',onEnter:()=>{
+    if(el.dataset.animated) return;el.dataset.animated='1';
+    const t=parseInt(el.dataset.t),d=2000,s=performance.now();
+    (function st(){const p=Math.min((performance.now()-s)/d,1);el.textContent=Math.floor((1-Math.pow(1-p,3))*t);if(p<1)requestAnimationFrame(st)})();
+  }});
+});
+// Project stats
+document.querySelectorAll('.sc2').forEach(el=>{
+  ScrollTrigger.create({trigger:el,start:'top 85%',onEnter:()=>{
+    if(el.dataset.animated) return;el.dataset.animated='1';
+    const t=parseInt(el.dataset.t),d=1800,s=performance.now();
+    (function st(){const p=Math.min((performance.now()-s)/d,1);el.textContent=Math.floor((1-Math.pow(1-p,3))*t);if(p<1)requestAnimationFrame(st)})();
+  }});
+});
+
+// ===== Horizontal Scroll =====
+(function(){
+  const wrap=document.getElementById('h-scroll-section'),cont=document.getElementById('hScroll');
+  if(!wrap||!cont)return;
+  const panels=cont.querySelectorAll('.h-panel');if(panels.length<2)return;
+  if(innerWidth>=768){
+    gsap.to(cont,{xPercent:-(panels.length-1)/panels.length*100,ease:'none',scrollTrigger:{trigger:wrap,pin:true,anticipatePin:1,scrub:1,start:'top top',end:()=>'+='+(cont.scrollWidth-innerWidth),invalidateOnRefresh:true,id:'hSection'}});const hsTween=gsap.timeline();
+    panels.forEach(p=>{gsap.from(p.querySelectorAll('.h-cap,.showcase,.tl-i'),{y:30,opacity:0,duration:.6,ease:'power2.out',stagger:.08,scrollTrigger:{trigger:p,start:'left 75%',end:'left 40%',containerAnimation:ScrollTrigger.getById('hSection')}});});
+  } else {
+    cont.style.flexDirection='column';panels.forEach(p=>{p.style.minWidth='100%';p.style.minHeight='auto';p.style.padding='40px 20px'});
+  }
+})();
+
+// ===== Service Cards =====
+document.querySelectorAll('#svcGrid .svc-card').forEach((c,i)=>{
+  gsap.from(c,{y:30,opacity:0,duration:.6,ease:'power2.out',delay:i*.06,scrollTrigger:{trigger:c,start:'top 90%',toggleActions:'play none none reverse'}});
+});
+
+// ===== Cooperation Cards =====
+document.querySelectorAll('#coopGrid .co-card').forEach((c,i)=>{
+  gsap.to(c,{y:0,opacity:1,duration:.6,ease:'power2.out',delay:i*.08,scrollTrigger:{trigger:c,start:'top 85%',toggleActions:'play none none reverse'}});
+});
+
+// ===== Timeline =====
+document.querySelectorAll('.tl-i').forEach((e,i)=>{
+  gsap.to(e,{x:0,opacity:1,duration:.7,ease:'power3.out',delay:i*.12,scrollTrigger:{trigger:e,start:'top 85%',toggleActions:'play none none reverse'}});
+});
+
+// ===== Star Canvas (Contact) =====
+(function(){
+  const c=document.getElementById('star-canvas');if(!c)return;
+  const x=c.getContext('2d');let st=[];
+  function rs(){c.width=innerWidth;c.height=innerHeight}
+  rs();addEventListener('resize',rs);
+  for(let i=0;i<150;i++){st.push({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.2+.2,o:Math.random()*.6+.2,sp:.0003+Math.random()*.001})}
+  function dr(){
+    requestAnimationFrame(dr);x.clearRect(0,0,c.width,c.height);
+    for(let s of st){
+      s.o+=Math.sin(Date.now()*s.sp)*.002;s.o=Math.max(.1,Math.min(.8,s.o));
+      x.beginPath();x.arc(s.x,s.y,s.r,0,Math.PI*2);x.fillStyle='rgba(255,255,255,'+s.o+')';x.fill();
+    }
+  }
+  dr();
+  gsap.from('#contact .container',{y:30,opacity:0,duration:1.2,ease:'power3.out',scrollTrigger:{trigger:'#contact',start:'top 85%',toggleActions:'play none none reverse'}});
+})();
+
+// ===== Card Glow =====
+document.querySelectorAll('.c-card').forEach(c=>{
+  c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')});
+});
+
+// ===== Cap Card 3D Tilt =====
+document.querySelectorAll('.h-cap').forEach(c=>{
+  c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect();c.style.transform='rotateX('+(-(e.clientY-r.top)/r.height-.5)*6+'deg) rotateY('+((e.clientX-r.left)/r.width-.5)*6+'deg)'});
+  c.addEventListener('mouseleave',()=>{c.style.transform='rotateX(0deg) rotateY(0deg)'});
+});
+
+// ===== Smooth Scroll =====
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{e.preventDefault();const t=document.querySelector(a.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
+});
+
+addEventListener('load',()=>ScrollTrigger.refresh());
+setTimeout(()=>ScrollTrigger.refresh(),500);
+</script>
+</body>
+</html>
